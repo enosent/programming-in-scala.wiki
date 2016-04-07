@@ -91,9 +91,9 @@ class Euro {
 	dollar.show                               
 		//> dollar!
 	
-	val euro: Euro = new Dollar               
+	val euro: Euro = new Dollar
 		//> euro  : pis.chapter21.Euro = pis.chapter21.Euro@880ec60
-	euro.show                                 
+	euro.show
 		//> euro!
 ```
 * 한 번에 하나만 규칙 : 오직 하나의 암시적 선언만 사용한다.
@@ -115,6 +115,37 @@ implicit def int2double(x: Int): Double = x.toDouble
 ## 21.4 호출 대상 객체 변환
 
 ## 21.5 암시적 파라미터 
+컴파일러는 때때로 someCall(a)를 somCall(a)(b), new SomeClass(a)를 new SomeClass(a)(b)로 변환한다.
+이렇게 함으로써 빠진 parameter list를 채워서 정상적으로 함수를 호출한다.
+예를 들어 만약에 someCall이 마지막 파라미터 리스트를 세개 가지는 데 이를 안쓴다면..컴파일러가 someCall(a)를 someCall(a)(b,c,d)로 변환한다. 
+(마지막 파라미터 리스트(b,c,d)에 impilcit이 정의되어 있어야 한다.)
+
+```scala
+class PreferredPrompt(val preference: String)
+
+object Greeter {
+  def greet(name: String)(implicit prompt: PreferredPrompt) {
+    println("Welcome, "+ name +". The system is ready.")
+    println(prompt.preference)
+  }
+}
+
+val bobsPrompt = new PreferredPrompt("relax> ") 
+
+Greeter.greet("Bob")(bobsPrompt)                
+//> Welcome, Bob. The system is ready.
+//| relax>
+```
+```scala
+object JoesPrefs {
+  implicit val prompt = new PreferredPrompt("Yes, master> ")
+}
+
+import JoesPrefs._
+Greeter.greet("Joe")                      
+//> Welcome, Joe. The system is ready.
+//| Yes, master> 
+```
 
 ## 21.6 뷰 바운드
 
