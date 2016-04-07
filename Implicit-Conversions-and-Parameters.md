@@ -56,8 +56,6 @@ new JButton().addActionListener(listener -> {
 });
 ```
 
-변환 메소드를 추가로 구현해야하므로 Scala 가 오히려 더 불편해보임. 
-
 #### implicit conversion 이란 ... 
 
 The way this code works is that the compiler first tries to compile it as is, but it sees a type error.
