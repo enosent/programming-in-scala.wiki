@@ -113,10 +113,47 @@ implicit def int2double(x: Int): Double = x.toDouble
 ```
 
 ## 21.4 호출 대상 객체 변환
+#### Interoperating with new types
+<a href="https://gist.github.com/enosent/05082d8002ce8fa512ac4fcf2a78694f" type="_blank">Listing 6.5</a>
+
+```scala
+val oneHalf = new Rational(1, 2)
+	//> oneHalf  : chapter21.Rational = 1/2
+oneHalf + oneHalf
+	//> res1: chapter21.Rational = 1/1
+oneHalf + 1
+	//> res2: chapter21.Rational = 3/2
+```	
+
+1 + oneHalf 실행하면 + 메소드가 Rational 타입을 지원하지 않으므로 오류가 발생
+
+error: overloaded method value + with alternatives:   (x: Double)Double <and> ...  cannot be applied to (chapter21.Rational)
+
+```scala
+implicit def intToRational(x: Int) = new Rational(x, 1)
+
+1 + oneHalf
+	//> res3: chapter21.Rational = 3/2
+```
+#### Simulating new syntax
+```scala
+Map(1 -> "one", 2 -> "two", 3 -> "three")
+```
+-> 는 문법이 아니라 Predef에 정의된 implicit ArrowAssoc이라는 클래스의 메소드
+
+Predef.scala
+```scala
+implicit final class ArrowAssoc[A](private val self: A) extends AnyVal {
+ @inline def -> [B](y: B): Tuple2[A, B] = Tuple2(self, y)
+ def →[B](y: B): Tuple2[A, B] = ->(y)
+}
+```
 
 ## 21.5 암시적 파라미터 
 컴파일러는 때때로 someCall(a)를 somCall(a)(b), new SomeClass(a)를 new SomeClass(a)(b)로 변환한다.
+
 이렇게 함으로써 빠진 parameter list를 채워서 정상적으로 함수를 호출한다.
+
 예를 들어 만약에 someCall이 마지막 파라미터 리스트를 세개 가지는 데 이를 안쓴다면..컴파일러가 someCall(a)를 someCall(a)(b,c,d)로 변환한다. 
 (마지막 파라미터 리스트(b,c,d)에 impilcit이 정의되어 있어야 한다.)
 
