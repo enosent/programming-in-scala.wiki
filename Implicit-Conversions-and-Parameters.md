@@ -77,7 +77,7 @@ object Dollar {
 }
 
 class Dollar { 
-  def show = println("dollar!")
+  
 }
 ```
 ```scala
@@ -89,7 +89,7 @@ class Euro {
 	val dollar = new Dollar                   
 		//> dollar  : pis.chapter21.Dollar = pis.chapter21.Dollar@b684286
 	dollar.show                               
-		//> dollar!
+		//> euro!
 	
 	val euro: Euro = new Dollar
 		//> euro  : pis.chapter21.Euro = pis.chapter21.Euro@880ec60
