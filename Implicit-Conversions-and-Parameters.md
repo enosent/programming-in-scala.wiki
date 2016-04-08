@@ -68,7 +68,7 @@ Before giving up, it looks for an implicit conversion that can repair the proble
  *  implicit은 변수, 함수, 객체 정의 등에도 사용가능하다.
 
 * 스코프 규칙 : 삽입할 implicit 변환은 스코프 내에 단일 식별자로만 존재하거나, 변환의 결과나 원래 타입과 연관이 있어야 한다.
- * 스칼라 컴파일러는 소코프 안에 있는 암시적 변환만을 고려한다.
+ * 스칼라 컴파일러는 스코프 안에 있는 암시적 변환만을 고려한다.
 
  * Companion object: import 과정이 필요하지 않음
 ```scala
@@ -154,7 +154,8 @@ implicit final class ArrowAssoc[A](private val self: A) extends AnyVal {
 
 이렇게 함으로써 빠진 parameter list를 채워서 정상적으로 함수를 호출한다.
 
-예를 들어 만약에 someCall이 마지막 파라미터 리스트를 세개 가지는 데 이를 안쓴다면..컴파일러가 someCall(a)를 someCall(a)(b,c,d)로 변환한다. 
+예를 들어 만약에 someCall이 마지막 파라미터 리스트를 세개 가지는 데 이를 안쓴다면..컴파일러가 someCall(a)를 someCall(a)(b,c,d)로 변환한다.
+
 (마지막 파라미터 리스트(b,c,d)에 impilcit이 정의되어 있어야 한다.)
 
 ```scala
