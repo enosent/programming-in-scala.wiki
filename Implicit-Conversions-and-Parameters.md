@@ -226,7 +226,8 @@ Greeter.greet("Joe")    //> Welcome, Joe. The system is ready.
 ```
 
 * 파라미터 목록에서 언급한 타입에 대한 추가 정보를 제공하기 위해 암시적 파라미터를 사용하는 예
- * T => Ordered[T] 타입의 암시적 파라미터인 ordered는 T에 대한 추가 정보 제공 ( T의 순서를 어떻게 정할 수 있는가 )
+ * T => Ordered[T] 타입의 암시적 파라미터인 ordered는 T에 대한 추가 정보 제공 
+   ( T의 순서를 어떻게 정할 수 있는가 )
 
 ```scala
 def maxListImpParm[T](elements: List[T])(implicit ordered: T => Ordered[T]): T =
@@ -284,7 +285,7 @@ T <% Ordered[T]는 'T를 Ordered[T]로 다룰 수 있는 모든 T 타입을 사�
  * Int에서 Ordered[Int]로 변환하는 암시적 값이 있는 한, List[Int]를 maxList 에 넘수 있다.
 
 ## 21.7 여러 변환을 사용하는 경우
- * 2.7 이전: implicit ㅋonversion 적용 대상이 여러 개일 경우 ambiguity 예외 발생
+ * 2.7 이전: implicit conversion 적용 대상이 여러 개일 경우 ambiguity 예외 발생
  * 2.8 이후: 보다 가까운/구체적인 변환을 선택하여 적용
 
 ## 결론
