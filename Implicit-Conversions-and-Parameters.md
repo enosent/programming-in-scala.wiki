@@ -113,7 +113,7 @@ implicit def int2double(x: Int): Double = x.toDouble
 ```
 
 ## 21.4 호출 대상 객체 변환
-#### Interoperating with new types
+#### 새 타입과 함께 통합하기
 <a href="https://gist.github.com/enosent/05082d8002ce8fa512ac4fcf2a78694f" type="_blank">Listing 6.5</a>
 
 ```scala
@@ -135,7 +135,7 @@ implicit def intToRational(x: Int) = new Rational(x, 1)
 1 + oneHalf
 	//> res3: chapter21.Rational = 3/2
 ```
-#### Simulating new syntax
+#### 새로운 문법 흉내 내기
 ```scala
 Map(1 -> "one", 2 -> "two", 3 -> "three")
 ```
@@ -185,10 +185,106 @@ Greeter.greet("Joe")
 //| Yes, master> 
 ```
 
+implicit 키워드는 개별 파라미터가 아니라 전체 파라미터 목록을 범위로 한다.
+
+```scala
+class PreferredPrompt(val prefernece: String)
+class PreferredDrink(val preference: String)
+	
+object Greeter {
+	def greet(name: String)(implicit prompt: PreferredPrompt, drink: PreferredDrink) {
+		println("Welcome, " + name + ". The system is ready.")
+			
+		print("But while you work, ")
+		println("why not enjoy a cup of " + drink.preference + "?")
+		println(prompt.prefernece)
+	}
+}
+```
+
+```scala
+Greeter.greet("Joe")
+
+/*
+- could not find implicit value for parameter prompt: pis.chapter21.workspace2.PreferredPrompt
+*/
+```
+
+```scala
+object JoesPrefs {
+	implicit val prompt = new PreferredPrompt("Yes, master> ")
+	implicit val drink = new PreferredDrink("tea")
+}
+	
+import JoesPrefs._
+	
+Greeter.greet("Joe")(prompt, drink)
+	
+Greeter.greet("Joe")    //> Welcome, Joe. The system is ready.
+                        //| But while you work, why not enjoy a cup of tea?
+                        //| Yes, master>
+```
+
+* 파라미터 목록에서 언급한 타입에 대한 추가 정보를 제공하기 위해 암시적 파라미터를 사용하는 예
+ * T => Ordered[T] 타입의 암시적 파라미터인 ordered는 T에 대한 추가 정보 제공 ( T의 순서를 어떻게 정할 수 있는가 )
+
+```scala
+def maxListImpParm[T](elements: List[T])(implicit ordered: T => Ordered[T]): T =
+	elements match {
+		case List() => throw new IllegalArgumentException("empty list!")
+		case List(x) => x
+		case x :: rest =>
+			val maxRest = maxListImpParm(rest)(ordered)
+			if(ordered(x) > maxRest) x
+			else maxRest
+	}
+	//> maxListImpParm: [T](elements: List[T])(implicit ordered: T => Ordered[T])T
+```	
+
+#### 암시 파리미터에 대한 스타일 규칙
+* 암시적 파라미터의 타입 안에는 역할을 알려주는 이름을 최소한 하나 이상 사용
+
 ## 21.6 뷰 바운드
 
+``` scala
+
+case x :: rest =>
+	val maxRest = maxListImpParm(rest)(ordered) 
+	// maxListImpParm(rest) >> ordered 를 암시적으로 사용
+	if(ordered(x) > maxRest) x
+	// if(x > maxRest) x >> ordered(x) 를 암시적으로 사용
+	else maxRest
+```
+
+파라미터 이름을 명시적으로 사용하지 않기 때문에 아무 이름이나 붙일 수 있다.
+
+```scala
+def maxListImpParm[T](elements: List[T])(implicit converter: T => Ordered[T]): T = ..
+
+def maxListImpParm[T](elements: List[T])(implicit iceCream: T => Ordered[T]): T = ..
+```
+
+이런 패턴이 흔하기 때문에, 스칼라에서는 파라미터 이름을 없애고, 메소드 헤더를 뷰바운드를 사용해 짧게 쓸 수 있도록 허용한다.
+
+```scala
+def maxList[T <% Ordered[T]](elements: List[T]): T =
+	elements match {
+		case List() => throw new IllegalArgumentException("empty list!")
+		case List(x) => x
+		case x :: rest =>
+			val maxRest = maxList(rest)
+			if(x > maxRest) x
+			else maxRest
+	}
+
+	//> maxList: [T](elements: List[T])(implicit evidence$1: T => Ordered[T])T
+```
+T <% Ordered[T]는 'T를 Ordered[T]로 다룰 수 있는 모든 T 타입을 사용할 수 있다'는 뜻이다.
+ * Int는 Ordered[Int]의 서브타입은 아님 ( T <: Ordered[T] 상위 바운드와는 다름 )
+ * Int에서 Ordered[Int]로 변환하는 암시적 값이 있는 한, List[Int]를 maxList 에 넘수 있다.
+
 ## 21.7 여러 변환을 사용하는 경우
- * 2.7 이전: implicit conversion 적용 대상이 여러 개일 경우 ambiguity 예외 발생
+ * 2.7 이전: implicit ㅋonversion 적용 대상이 여러 개일 경우 ambiguity 예외 발생
  * 2.8 이후: 보다 가까운/구체적인 변환을 선택하여 적용
 
 ## 결론
