@@ -227,6 +227,7 @@ Greeter.greet("Joe")    //> Welcome, Joe. The system is ready.
 
 * 파라미터 목록에서 언급한 타입에 대한 추가 정보를 제공하기 위해 암시적 파라미터를 사용하는 예
  * T => Ordered[T] 타입의 암시적 파라미터인 ordered는 T에 대한 추가 정보 제공 
+
    ( T의 순서를 어떻게 정할 수 있는가 )
 
 ```scala
